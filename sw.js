@@ -1,4 +1,4 @@
-const V='purku-v2';
+const V='purku-v3';
 const SHELL=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png',
  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css','https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'];
 const TILES='purku-tiles-v2',MAXT=1500;
