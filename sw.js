@@ -1,7 +1,7 @@
-const V='purku-v1';
+const V='purku-v2';
 const SHELL=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png',
  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css','https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'];
-const TILES='purku-tiles',MAXT=1500;
+const TILES='purku-tiles-v2',MAXT=1500;
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==V&&n!==TILES).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
 const trim=async()=>{const c=await caches.open(TILES),k=await c.keys();for(let i=0;i<k.length-MAXT;i++)await c.delete(k[i])};

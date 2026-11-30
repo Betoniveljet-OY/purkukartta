@@ -293,7 +293,7 @@ const mw=document.getElementById('mw');
 const mob=()=>window.innerWidth<=700;
 const HOMEV=()=>mob()?[[60.225,24.93],11]:[[60.25,24.9],10];
 const map=L.map('map',{zoomControl:false,tap:true}).setView(...HOMEV());
-const BASE={kartta:L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:20,subdomains:'abcd',attribution:'© OpenStreetMap © CARTO'}),
+const BASE={kartta:L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:16,attribution:'Esri, HERE, OpenStreetMap'}),L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:16})]),
  sat:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri, Maxar, Earthstar'})};
 let layer='kartta';BASE.kartta.addTo(map);
 const setLayer=n=>{if(n===layer)return;map.removeLayer(BASE[layer]);BASE[n].addTo(map);layer=n;document.getElementById('lay').textContent=n==='sat'?'Kartta':'Satelliitti';document.getElementById('lay').setAttribute('aria-pressed',n==='sat')};
@@ -352,7 +352,7 @@ function renderPane(){
     <p><b>Sipoo:</b> rakennusvalvonnan viikoittaiset julkipanolistat (sipoo.fi).</p>
     <p><b>Kauniainen:</b> purkulupia ei löytynyt.</p>
     <p><b>Kaikki kunnat:</b> <a href="https://julkipano.lupapiste.fi/app/fi/bulletins">Lupapisteen julkipano</a> ja <a href="https://kuntamonitori.fi/fi/rakennusluvat">Kuntamonitori</a>.</p>
-    <p class="note" style="padding:0">Karttapohja © OpenStreetMap ja CARTO, satelliittikuva © Esri. Katunäkymä avautuu Google Mapsiin. Sovellus toimii myös ilman verkkoa: viimeksi ladattu lista ja selatut kartta-alueet ovat tallessa. Purkulupa on voimassa kolme vuotta lainvoimaisuudesta.</p>
+    <p class="note" style="padding:0">Karttapohja ja satelliittikuva © Esri. Katunäkymä avautuu Google Mapsiin. Sovellus toimii myös ilman verkkoa: viimeksi ladattu lista ja selatut kartta-alueet ovat tallessa. Purkulupa on voimassa kolme vuotta lainvoimaisuudesta.</p>
     <h2 style="margin-top:8px">Asenna puhelimeen</h2><p><b>iPhone:</b> Safari → jakonappi → ”Lisää Koti-valikkoon”.<br><b>Android:</b> Chrome → ⋮ → ”Asenna sovellus” tai ”Lisää aloitusnäyttöön”.</p></div>`;
   }
 }
