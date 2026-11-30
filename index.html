@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Purkukartta">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<title>Purkukartta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=IBM+Plex+Mono:wght@300;400;500&family=Inter+Tight:wght@400;500;600&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* VOICE: niukka, hiljainen, luettelomainen – kuin luksustalon verkkokauppa, jossa tuotteet ovat purettavia rakennuksia
+   IDEA: tuoteluettelo terminaalissa; kartta on musta näyttö, kohteet vihreitä signaaleja
+   PICTURE: tumma kartta, vihreät pisteet, ohuet viivat, ei täyttöjä
+   COLOUR and TYPE: musta, valkoinen, fosforinvihreä #00ff41 vain signaaleihin; Inter Tight 500 versaalina + IBM Plex Mono
+   LAYOUT: ohut yläpalkki, kartta vasemmalla, luettelo oikealla; puhelimella kartta ylhäällä, kortti alhaalta */
+:root{color-scheme:dark;--bg:#000;--paper:#000;--ink:#ededed;--mute:#7c7c7c;--dim:#3a3a3a;--line:#1f1f1f;--acc:#00ff41;--acc2:#00ff41;--acc3:#00a82c;
+--sea:#030805;--land:#000;--rail:#2f4a36;--metro:#24382a;--mono:"IBM Plex Mono",ui-monospace,monospace;--sans:"Inter Tight",Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:13px/1.55 var(--mono);overflow-x:clip;-webkit-font-smoothing:antialiased}
+::selection{background:var(--acc);color:#000}
+h1,h2,h3{font-family:var(--sans);font-weight:500;letter-spacing:-.01em;line-height:1.05;margin:0;text-transform:uppercase;text-wrap:balance}
+h1{font-size:clamp(22px,2.6vw,30px);letter-spacing:.02em}
+h2{font-size:15px;letter-spacing:.04em}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:1px solid var(--acc);outline-offset:2px}
+.top{padding:18px max(3vw,16px) 14px;display:flex;flex-wrap:wrap;gap:12px 32px;align-items:end;justify-content:space-between;border-bottom:1px solid var(--line)}
+.top p{margin:8px 0 0;color:var(--mute);max-width:60ch;font-size:12px}
+.upd{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:10px;font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.upd b{color:var(--ink);font-weight:400}
+.stats{display:flex;gap:28px;flex-wrap:wrap}
+.stat b{display:block;font:400 22px/1 var(--mono);color:var(--ink)}
+.stat span{font-size:10px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
+.stat.hot b{color:var(--acc)}
+.bar{padding:12px max(3vw,16px);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;border-bottom:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.chip{min-height:32px;padding:0;border:0;background:none;color:var(--dim);font:400 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.chip[aria-pressed=true]{color:var(--ink)}
+.chip[aria-pressed=true]::before{content:"■ ";color:var(--acc)}
+.chip:hover{color:var(--ink)}
+.sep{width:1px;height:14px;background:var(--dim);margin:0 4px}
+.bar input[type=search]{order:2;min-height:34px;border:0;border-bottom:1px solid var(--dim);background:transparent;padding:0 2px;font-size:16px;flex:1 1 200px;max-width:280px;border-radius:0;outline:none}
+.bar input[type=search]:focus{border-color:var(--acc)}
+.bar input::placeholder{color:var(--dim);text-transform:uppercase;font-size:11px;letter-spacing:.08em}
+main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);min-height:640px}
+.mapwrap{position:relative;background:var(--sea);border-right:1px solid var(--line);min-height:600px;touch-action:none}
+.mapwrap svg,#map{position:absolute;inset:0;width:100%;height:100%;background:var(--sea)}
+.mapwrap svg{cursor:grab}.mapwrap.placing svg,.mapwrap.placing #map{cursor:crosshair}
+.zoom{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:0;z-index:500;border:1px solid var(--dim)}
+.zoom button{width:40px;height:40px;border:0;border-bottom:1px solid var(--dim);background:rgba(0,0,0,.85);font:300 18px/1 var(--mono);color:var(--ink)}
+.zoom button:last-child{border-bottom:0}
+.zoom button:hover,.laybtn:hover,.legbtn:hover{color:var(--acc)}
+.laybtn,.legbtn{position:absolute;z-index:500;min-height:40px;padding:0 14px;border:1px solid var(--dim);background:rgba(0,0,0,.85);font:400 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.laybtn{right:64px;top:12px}
+.laybtn[aria-pressed=true]{color:var(--acc);border-color:var(--acc)}
+.legbtn{display:none;left:12px;bottom:12px}
+.legend{position:absolute;left:12px;bottom:12px;z-index:500;background:rgba(0,0,0,.85);border:1px solid var(--dim);padding:10px 12px;font-size:11px;display:grid;gap:5px;max-width:calc(100% - 24px);color:var(--mute)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;vertical-align:0;border:1px solid var(--acc)}
+.banner{position:absolute;left:12px;top:12px;right:120px;z-index:500;background:var(--acc);color:#000;padding:10px 14px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;display:none}
+.placing .banner{display:block}
+.leaflet-container{font:inherit;background:var(--sea)}
+.leaflet-control-attribution{background:rgba(0,0,0,.7)!important;color:var(--mute)!important;font:9px var(--mono)!important}
+.leaflet-control-attribution a{color:var(--mute)!important}
+.tt{background:#000;color:var(--acc);border:0;border-left:1px solid var(--acc);border-radius:0;box-shadow:none;font:400 10px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.05em;padding:2px 6px}
+.tt:before{display:none}
+aside{background:var(--paper);display:flex;flex-direction:column;max-height:calc(100vh - 40px);position:sticky;top:0}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;min-height:44px;border:0;background:transparent;color:var(--dim);font:400 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.pane{overflow:auto;flex:1;scrollbar-width:thin;scrollbar-color:var(--dim) transparent}
+.item{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:3px 14px;padding:14px 18px;border:0;border-bottom:1px solid var(--line);cursor:pointer;background:transparent;width:100%;text-align:left}
+.item:hover{background:#070707}
+.item.sel{background:#071209}
+.item .dot{width:9px;height:9px;border-radius:50%;margin-top:4px;border:1px solid var(--acc)}
+.item b{font:500 13px/1.3 var(--sans);text-transform:uppercase;letter-spacing:.02em;display:block}
+.item.sel b{color:var(--acc)}
+.item small{color:var(--mute);font-size:11px;display:block;margin-top:2px}
+.item .when{font-size:10px;color:var(--mute);white-space:nowrap;text-align:right;text-transform:uppercase;letter-spacing:.06em}
+.item.seen b{text-decoration:line-through;text-decoration-thickness:1px;color:var(--mute)}
+.tag{display:inline-block;font-size:9px;padding:1px 5px;border:1px solid var(--dim);color:var(--mute);margin-top:6px;margin-right:4px;text-transform:uppercase;letter-spacing:.08em}
+.tag.warn{color:var(--mute);border-style:dashed}
+.tag.new{color:#000;background:var(--acc);border-color:var(--acc)}
+.detail{padding:20px 18px 22px;border-bottom:1px solid var(--line);display:none;background:#000}
+.detail.on{display:block}
+.detail h2{font-size:20px;margin-bottom:4px;letter-spacing:.01em}
+.detail h2+div{color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.detail dl{display:grid;grid-template-columns:9em minmax(0,1fr);gap:6px 12px;margin:16px 0;font-size:12px}
+.detail dt{color:var(--mute);text-transform:uppercase;font-size:10px;letter-spacing:.08em;padding-top:2px}
+.detail dd{margin:0;overflow-wrap:anywhere}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 14px;border:1px solid var(--dim);background:transparent;font:400 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;text-decoration:none;color:var(--ink);border-radius:0}
+.btn:hover{border-color:var(--ink)}
+.btn.pri{background:var(--ink);border-color:var(--ink);color:#000}
+.btn.pri:hover{background:var(--acc);border-color:var(--acc)}
+textarea{width:100%;min-height:76px;border:1px solid var(--line);background:#050505;padding:10px;font:16px/1.4 var(--mono);margin-top:12px;border-radius:0;resize:vertical}
+textarea:focus{outline:none;border-color:var(--acc)}
+textarea::placeholder{color:var(--dim)}
+.form{padding:18px;display:grid;gap:14px}
+.form label{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);display:grid;gap:6px}
+.form input,.form select{min-height:40px;border:0;border-bottom:1px solid var(--dim);background:transparent;padding:0 2px;font-size:16px;color:var(--ink);border-radius:0;text-transform:none;letter-spacing:0}
+.form input:focus,.form select:focus{outline:none;border-color:var(--acc)}
+.form select option{background:#000}
+.note{font-size:11px;color:var(--mute);padding:14px 18px;margin:0}
+.src{padding:18px;display:grid;gap:14px;font-size:12px;color:#bdbdbd}
+.src b{color:var(--ink);font-weight:500}
+.src a{color:var(--acc);text-decoration:none;border-bottom:1px solid var(--acc3)}
+.empty{padding:28px 18px;color:var(--mute)}
+.grp{padding:10px 18px;font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--mute);border-bottom:1px solid var(--line);position:sticky;top:0;background:#000;z-index:2}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--acc);color:#000;padding:10px 16px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:0;transition:opacity .2s;pointer-events:none;z-index:1000}
+.toast.on{opacity:1}
+.grab{display:none}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.mapwrap{border-right:0;border-bottom:1px solid var(--line);min-height:62vh}aside{position:static;max-height:none}.pane{overflow:visible}}
+@media(max-width:700px){
+ .top{padding:14px 14px 12px;gap:12px}
+ .top p{display:none}
+ h1{font-size:20px}
+ .upd{margin-top:6px;gap:6px 12px}.upd .btn{min-height:30px;padding:0 10px;font-size:10px}
+ .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%}
+ .stat b{font-size:17px}.stat span{font-size:9px;line-height:1.25;display:block;margin-top:3px}
+ .bar{padding:10px 0;display:block}
+ .bar input[type=search]{display:block;width:calc(100% - 28px);max-width:none;margin:0 14px 8px}
+ .chips{flex-wrap:nowrap;overflow-x:auto;padding:0 14px;gap:16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ .chips::-webkit-scrollbar{display:none}
+ .chip{flex:none;min-height:36px}
+ .sep{display:block;flex:none}
+ .mapwrap{min-height:0;height:58vh;height:58svh}
+ .legbtn{display:block;left:10px;bottom:10px}
+ .legend{display:none;bottom:56px;left:10px}
+ .legend.on{display:grid}
+ .zoom{right:10px;top:10px}
+ .laybtn{right:58px;top:10px}
+ .detail{position:fixed;left:0;right:0;bottom:0;z-index:1000;max-height:72vh;max-height:72svh;overflow:auto;border-top:1px solid var(--acc);border-bottom:0;padding:6px 16px calc(18px + env(safe-area-inset-bottom))}
+ .grab{display:block;width:36px;height:2px;background:var(--dim);margin:6px auto 14px}
+ .detail h2{font-size:18px}
+ .detail dl{grid-template-columns:7.5em minmax(0,1fr);font-size:12px}
+ .acts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ .acts .btn{padding:0 8px}
+ body.sheet{padding-bottom:40vh}
+ .item{padding:13px 14px}
+ .tabs{position:sticky;top:0;z-index:5;background:#000}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* --- Y2K-kerros: Borsche-otsikko + Winamp-paneelit --- */
+:root{--lcd:#00ff41;--lcdbg:#020a04;--bev1:#2b2b2b;--bev2:#0a0a0a;--disp:"Big Shoulders Display","Arial Narrow","Helvetica Neue",sans-serif;--pix:"VT323",var(--mono)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:16px 40px;align-items:end;padding-top:0}
+.ttlbar{grid-column:1/-1;display:flex;align-items:center;gap:10px;height:22px;margin:0 calc(-1*max(3vw,16px));padding:0 max(3vw,16px);border-bottom:1px solid var(--line);font:400 10px/1 var(--mono);letter-spacing:.14em;color:var(--mute);text-transform:uppercase}
+.ttlbar i{flex:1;height:7px;background:repeating-linear-gradient(0deg,var(--bev1) 0 1px,transparent 1px 3px);opacity:.9}
+.ttlbar b{font-weight:400;color:var(--acc)}
+h1{font-family:var(--disp);font-weight:800;font-size:clamp(56px,8vw,112px);white-space:nowrap;line-height:.82;letter-spacing:-.01em;margin-top:18px;transform:scaleY(1.04);transform-origin:bottom left}
+h1 .o{color:transparent;-webkit-text-stroke:1px var(--ink)}
+.deck{border:1px solid var(--bev1);box-shadow:inset 1px 1px 0 #1c1c1c,inset -1px -1px 0 #000;background:linear-gradient(180deg,#0d0d0d,#050505);padding:8px;display:grid;gap:8px}
+.lcd{background:var(--lcdbg);border:1px solid #0f2a15;box-shadow:inset 0 0 18px rgba(0,255,65,.06);padding:8px 10px;overflow:hidden;position:relative}
+.lcd::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.35) 0 1px,transparent 1px 3px);pointer-events:none}
+.mq{white-space:nowrap;overflow:hidden;font:20px/1 var(--pix);color:var(--lcd);text-shadow:0 0 6px rgba(0,255,65,.45);margin-bottom:6px}
+.mq span{display:inline-block;padding-left:100%;animation:mq 38s linear infinite}
+@keyframes mq{to{transform:translateX(-100%)}}
+.lcd .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.lcd .stat b{font:34px/1 var(--pix);color:var(--lcd);text-shadow:0 0 6px rgba(0,255,65,.4)}
+.lcd .stat span{font-size:9px;color:#2f7a42;letter-spacing:.1em}
+.lcd .stat.hot b{color:#b6ffc8}
+.eq{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;align-items:end;height:56px;padding:0 2px}
+.eq button{all:unset;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;height:100%;gap:3px}
+.eq .bar{background:repeating-linear-gradient(0deg,var(--lcd) 0 3px,transparent 3px 5px);min-height:3px;box-shadow:0 0 6px rgba(0,255,65,.25)}
+.eq .off .bar{background:repeating-linear-gradient(0deg,#1f3a26 0 3px,transparent 3px 5px);box-shadow:none}
+.eq small{font:9px/1 var(--mono);color:var(--mute);text-align:center;letter-spacing:.06em}
+.eq .off small{color:var(--dim)}
+.chip{padding:0 10px;min-height:28px;border:1px solid var(--bev1);background:linear-gradient(180deg,#141414,#070707);box-shadow:inset 1px 1px 0 #262626,inset -1px -1px 0 #000;color:var(--mute)}
+.chip[aria-pressed=true]{color:var(--ink)}
+.chip[aria-pressed=true]::before{content:"";display:inline-block;width:5px;height:5px;margin-right:7px;vertical-align:1px;background:var(--acc);box-shadow:0 0 5px var(--acc)}
+.chip:active{box-shadow:inset -1px -1px 0 #262626,inset 1px 1px 0 #000}
+.chips{gap:4px}
+.tabs{background:linear-gradient(180deg,#101010,#060606)}
+.tabs button{border-right:1px solid var(--line)}
+.tabs button:last-child{border-right:0}
+.btn{background:linear-gradient(180deg,#121212,#060606);box-shadow:inset 1px 1px 0 #232323,inset -1px -1px 0 #000;border-color:var(--bev1)}
+.btn.pri{background:var(--ink);box-shadow:none}
+.zoom button,.laybtn,.legbtn{background:linear-gradient(180deg,#141414,#060606);box-shadow:inset 1px 1px 0 #262626}
+.detail h2,.item b{font-family:var(--disp);font-weight:800;letter-spacing:.01em}
+.detail h2{font-size:32px;line-height:.9}
+.item b{font-size:18px;line-height:1}
+.grp{background:#050505;border-top:1px solid #111}
+.grp::before{content:"▸ ";color:var(--acc)}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){
+ .top{padding:0 14px 12px}
+ .ttlbar{margin:0 -14px;padding:0 14px}
+ h1{font-size:15.5vw;margin-top:12px}
+ .lcd .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .lcd .stat b{font-size:28px}
+ .mq{font-size:18px}
+ .eq{height:44px}
+ .detail h2{font-size:28px}
+ .item b{font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){.mq span{animation:none;padding-left:0}}
+</style>
+
+</head>
+<body>
+<header class="top">
+  <div class="ttlbar"><span>Purkukartta</span><i></i><span><b>●</b> Live · vk <span id="wk">–</span></span></div>
+  <div>
+    <h1 id="ttl">Purku<span class="o">kartta</span></h1>
+    <p>Purkuluvan saaneet ja purkuun menevät rakennukset pääkaupunkiseudulla ja kehyskunnissa, koottu kuntien lupakuulutuksista.</p>
+    <div class="upd"><span id="upd">Ladataan…</span><button class="btn" id="reload">Lataa uusin</button></div>
+  </div>
+  <div class="deck" aria-label="Yhteenveto">
+    <div class="lcd"><div class="mq" aria-hidden="true"><span id="mq">PURKUKARTTA · LADATAAN</span></div><div class="stats" id="stats"></div></div>
+    <div class="eq" id="eq" aria-label="Kohteita kunnittain"></div>
+  </div>
+</header>
+<div class="bar" id="bar">
+  <input type="search" id="q" placeholder="Hae osoitetta tai kuvausta" aria-label="Haku">
+  <div class="chips">
+  <button class="chip" data-k="kunta" data-v="Helsinki" aria-pressed="true">Helsinki</button>
+  <button class="chip" data-k="kunta" data-v="Espoo" aria-pressed="true">Espoo</button>
+  <button class="chip" data-k="kunta" data-v="Vantaa" aria-pressed="true">Vantaa</button>
+  <button class="chip" data-k="kunta" data-v="Kauniainen" aria-pressed="true">Kauniainen</button>
+  <button class="chip" data-k="kunta" data-v="Kirkkonummi" aria-pressed="true">Kirkkonummi</button>
+  <button class="chip" data-k="kunta" data-v="Kerava" aria-pressed="true">Kerava</button>
+  <button class="chip" data-k="kunta" data-v="Tuusula" aria-pressed="true">Tuusula</button>
+  <button class="chip" data-k="kunta" data-v="Sipoo" aria-pressed="true">Sipoo</button>
+  <span class="sep"></span>
+  <button class="chip" data-k="koko" data-v="iso" aria-pressed="true">Isot</button>
+  <button class="chip" data-k="koko" data-v="keski" aria-pressed="true">Keskikoko</button>
+  <button class="chip" data-k="koko" data-v="pieni" aria-pressed="true">Pientalot</button>
+  <span class="sep"></span>
+  <button class="chip" id="fresh" aria-pressed="false">Vain alle 3 kk</button>
+  </div>
+</div>
+<main>
+  <div class="mapwrap" id="mw">
+    <div id="map" role="application" aria-label="Kartta purkukohteista"></div>
+    <div class="banner" id="banner">Napauta kartalta kohteen paikka</div>
+    <div class="zoom"><button id="zin" aria-label="Lähennä">+</button><button id="zout" aria-label="Loitonna">−</button><button id="zre" aria-label="Koko alue" style="font-size:14px">⤢</button><button id="loc" aria-label="Oma sijainti" style="font-size:18px">◎</button></div>
+    <button class="laybtn" id="lay" aria-pressed="false">Satelliitti</button>
+    <button class="legbtn" id="legbtn" aria-expanded="false">Selite</button>
+    <div class="legend" id="legend">
+      <span><i style="background:#00ff41"></i>Iso: toimisto, teollisuus, liike</span>
+      <span><i style="background:#00802a"></i>Keskikoko: asema, huoltoasema, muu</span>
+      <span><i></i>Pientalo tai talousrakennus</span>
+      <span style="color:var(--mute)">Sijainnit osoitteen mukaan. Satelliitti oikeasta yläkulmasta, katunäkymä kohteen kortista.</span>
+    </div>
+  </div>
+  <aside>
+    <div class="detail" id="det" role="dialog" aria-label="Kohteen tiedot"></div>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-t="list">Kohteet</button>
+      <button role="tab" aria-selected="false" data-t="add">Lisää oma</button>
+      <button role="tab" aria-selected="false" data-t="src">Lähteet</button>
+    </div>
+    <div class="pane" id="pane"></div>
+  </aside>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+let DATA=[],META={};
+let TODAY=new Date();
+// ---- tila ----
+const LS='purku_app_v1';
+let store={seen:{},notes:{},pos:{},own:[]};
+try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s)store=Object.assign(store,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){}};
+const KUNNAT=['Helsinki','Espoo','Vantaa','Kauniainen','Kirkkonummi','Kerava','Tuusula','Sipoo'];
+const flt={kunta:new Set(KUNNAT),koko:new Set(['iso','keski','pieni']),fresh:false,q:''};
+let sel=null,tab='list',placing=null;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const all=()=>DATA.concat(store.own).map(d=>{const p=store.pos[d.id];return p?Object.assign({},d,{lat:p[0],lon:p[1],placed:true}):d});
+const isNew=d=>META.edellinen&&d.lisatty&&d.lisatty>META.edellinen;
+const age=d=>(TODAY-new Date(d.pvm))/864e5;
+const fmt=s=>{const d=new Date(s);return d.getDate()+'.'+(d.getMonth()+1)+'.'+d.getFullYear()};
+const col=k=>k==='iso'?'#00ff41':k==='keski'?'#00802a':'transparent';
+const visible=()=>all().filter(d=>flt.kunta.has(d.kunta)&&flt.koko.has(d.koko)&&(!flt.fresh||age(d)<=92)&&(!flt.q||(d.os+' '+d.kuv+' '+d.alue).toLowerCase().includes(flt.q))).sort((a,b)=>b.pvm.localeCompare(a.pvm));
+const sv=d=>`https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${(+d.lat).toFixed(5)},${(+d.lon).toFixed(5)}`;
+const sat=d=>`https://www.google.com/maps/@?api=1&map_action=map&center=${(+d.lat).toFixed(5)},${(+d.lon).toFixed(5)}&zoom=19&basemap=satellite`;
+const gmap=d=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(d.os+', '+d.kunta);
+const toast=t=>{const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800)};
+// ---- kartta (Leaflet) ----
+const mw=document.getElementById('mw');
+const mob=()=>window.innerWidth<=700;
+const HOMEV=()=>mob()?[[60.225,24.93],11]:[[60.25,24.9],10];
+const map=L.map('map',{zoomControl:false,tap:true}).setView(...HOMEV());
+const BASE={kartta:L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:20,subdomains:'abcd',attribution:'© OpenStreetMap © CARTO'}),
+ sat:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri, Maxar, Earthstar'})};
+let layer='kartta';BASE.kartta.addTo(map);
+const setLayer=n=>{if(n===layer)return;map.removeLayer(BASE[layer]);BASE[n].addTo(map);layer=n;document.getElementById('lay').textContent=n==='sat'?'Kartta':'Satelliitti';document.getElementById('lay').setAttribute('aria-pressed',n==='sat')};
+const MK=L.layerGroup().addTo(map);
+const hex=k=>k==='iso'?'#00ff41':k==='keski'?'#00802a':'#000';
+function draw(){
+  MK.clearLayers();const zl=map.getZoom()>=13;
+  visible().filter(d=>d.lat!=null).forEach(d=>{const on=sel===d.id,r=(d.koko==='iso'?6.5:d.koko==='keski'?5.5:4.5)*(on?1.4:1);
+    if(on)L.circleMarker([d.lat,d.lon],{radius:r+7,color:'#00ff41',weight:1,fill:false,interactive:false,dashArray:'2 3'}).addTo(MK);
+    const c=L.circleMarker([d.lat,d.lon],{radius:r,color:'#00ff41',weight:1.2,fillColor:hex(d.koko),fillOpacity:store.seen[d.id]?.25:.95,opacity:store.seen[d.id]?.4:1,bubblingMouseEvents:false}).addTo(MK);
+    if(on||zl)c.bindTooltip(esc(d.os),{permanent:true,direction:'right',offset:[r,0],className:'tt'});
+    c.on('click',()=>{if(placing){placeAt(c.getLatLng());return}select(d.id,false)})});
+}
+const placeAt=ll=>{store.pos[placing]=[ll.lat,ll.lng];save();sel=placing;placing=null;mw.classList.remove('placing');toast('Sijainti tallennettu');render()};
+map.on('zoomend',draw);
+map.on('click',e=>{if(placing)placeAt(e.latlng)});
+// ---- paneeli ----
+function stats(){
+  const a=all(),v=visible();
+  const big=a.filter(d=>d.koko==='iso').length, fr=a.filter(d=>age(d)<=31).length;
+  document.getElementById('stats').innerHTML=`<div class="stat"><b>${a.length}</b><span>kohdetta</span></div><div class="stat hot"><b>${big}</b><span>isoa rakennusta</span></div><div class="stat"><b>${fr}</b><span>alle 30 pv</span></div><div class="stat"><b>${v.length}</b><span>näkyvissä</span></div>`;
+  const nw=a.filter(d=>d.lat!=null||1).sort((x,y)=>y.pvm.localeCompare(x.pvm)).slice(0,6);
+  document.getElementById('mq').textContent=nw.length?nw.map(d=>`▸ ${fmt(d.pvm)} ${d.os.toUpperCase()} / ${d.kunta.toUpperCase()} — ${d.kuv.toUpperCase()}`).join('   ·   '):'PURKUKARTTA';
+  const AB={Helsinki:'HKI',Espoo:'ESP',Vantaa:'VAN',Kauniainen:'KAU',Kirkkonummi:'KIR',Kerava:'KER',Tuusula:'TUU',Sipoo:'SIP'};
+  const cnt=KUNNAT.map(k=>a.filter(d=>d.kunta===k).length),mx=Math.max(1,...cnt);
+  document.getElementById('eq').innerHTML=KUNNAT.map((k,i)=>`<button class="${flt.kunta.has(k)?'':'off'}" data-k="${k}" title="${k}: ${cnt[i]}" aria-pressed="${flt.kunta.has(k)}"><span class="bar" style="height:${Math.round(cnt[i]/mx*100)}%"></span><small>${AB[k]}</small></button>`).join('');
+  const t=new Date(META.paivitetty||Date.now()),o=new Date(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()));o.setUTCDate(o.getUTCDate()+4-(o.getUTCDay()||7));
+  document.getElementById('wk').textContent=Math.ceil(((o-new Date(Date.UTC(o.getUTCFullYear(),0,1)))/864e5+1)/7);
+}
+function itemHTML(d){
+  const old=age(d)>150;
+  return`<button class="item${sel===d.id?' sel':''}${store.seen[d.id]?' seen':''}" data-id="${esc(d.id)}"><span class="dot" style="background:${col(d.koko)}"></span><span><b>${esc(d.os)}${d.alue?', '+esc(d.alue):''}</b><small>${esc(d.kuv)}</small>${d.lat==null?'<span class="tag warn">ei paikannettu</span>':''}${old?'<span class="tag warn">voi olla jo purettu</span>':''}${d.own?'<span class="tag">oma</span>':''}${isNew(d)?'<span class="tag new">UUSI</span>':''}</span><span class="when">${esc(d.kunta)}<br>${fmt(d.pvm)}</span></button>`;
+}
+function renderPane(){
+  const p=document.getElementById('pane');
+  if(tab==='list'){
+    const v=visible(),on=v.filter(d=>d.lat!=null),off=v.filter(d=>d.lat==null);
+    p.innerHTML=v.length?`${on.length?`<div class="grp">Kartalla · ${on.length}</div>`+on.map(itemHTML).join(''):''}${off.length?`<div class="grp">Ei vielä kartalla · ${off.length} · avaa ja sijoita</div>`+off.map(itemHTML).join(''):''}<p class="note">Yliviivattu = merkitty käydyksi. Merkinnät ja muistiinpanot tallentuvat tähän selaimeen.</p><div style="padding:0 16px 16px"><button class="btn" id="copy">Kopioi lista</button></div>`:'<p class="empty">Ei kohteita näillä suodattimilla. Kokeile laajentaa kuntia tai kokoa.</p>';
+  }else if(tab==='add'){
+    p.innerHTML=`<form class="form" id="addf"><h2>Lisää kohde</h2><p class="note" style="padding:0">Löysitkö kuulutuksen tai purkutyömaan itse? Lisää se, ja sijoita se kartalle.</p>
+    <label>Osoite<input id="fo" required autocomplete="off"></label>
+    <label>Kunta<select id="fk">${KUNNAT.map(k=>`<option>${k}</option>`).join('')}</select></label>
+    <label>Mitä puretaan<input id="fd" placeholder="esim. teollisuushalli"></label>
+    <label>Koko<select id="fs"><option value="iso">Iso</option><option value="keski">Keskikoko</option><option value="pieni">Pientalo</option></select></label>
+    <label>Lupatunnus (valinnainen)<input id="fl"></label>
+    <button class="btn pri" type="submit">Lisää ja sijoita kartalle</button></form>
+    ${store.own.length?`<div class="grp">Omat kohteet · ${store.own.length}</div>`+store.own.map(itemHTML).join(''):''}`;
+  }else{
+    p.innerHTML=`<div class="src"><h2>Mistä data tulee</h2>
+    <p>Lista päivitetään automaattisesti joka maanantai: kuntien uudet purkukuulutukset käydään läpi ja uudet kohteet merkitään tunnuksella <span class="tag new">UUSI</span>. Merkintäsi ja muistiinpanosi säilyvät päivityksissä.</p>
+    <p><b>Helsinki:</b> <a href="https://paatokset.hel.fi/fi/kuulutukset-ja-ilmoitukset/rakennusvalvonnan-lupapaatokset">rakennusvalvonnan lupapäätökset</a>, kaikki sivut läpi.</p>
+    <p><b>Vantaa:</b> <a href="https://www.vantaa.fi/fi/kaupunki-ja-paatoksenteko/kuulutukset-ja-ilmoitukset">kuulutukset ja ilmoitukset</a> ja paatokset.vantaa.fi.</p>
+    <p><b>Espoo:</b> viikoittaiset PDF-listat sivulla <a href="https://www.espoo.fi/fi/palvelut/kuulutukset">espoo.fi/kuulutukset</a>. Espoon listat luetaan selaimen kautta, kun se on mahdollista; muuten Espoon kohteet tulevat Kuntamonitorista ja hankeuutisista.</p>
+    <p><b>Kirkkonummi:</b> kunnan purkusuunnitelma 2026–2030 ja lautakuntapäätökset.</p>
+    <p><b>Kerava, Tuusula:</b> kuntien kuulutussivut ja Lupapiste.</p>
+    <p><b>Sipoo:</b> rakennusvalvonnan viikoittaiset julkipanolistat (sipoo.fi).</p>
+    <p><b>Kauniainen:</b> purkulupia ei löytynyt.</p>
+    <p><b>Kaikki kunnat:</b> <a href="https://julkipano.lupapiste.fi/app/fi/bulletins">Lupapisteen julkipano</a> ja <a href="https://kuntamonitori.fi/fi/rakennusluvat">Kuntamonitori</a>.</p>
+    <p class="note" style="padding:0">Karttapohja © OpenStreetMap ja CARTO, satelliittikuva © Esri. Katunäkymä avautuu Google Mapsiin. Sovellus toimii myös ilman verkkoa: viimeksi ladattu lista ja selatut kartta-alueet ovat tallessa. Purkulupa on voimassa kolme vuotta lainvoimaisuudesta.</p>
+    <h2 style="margin-top:8px">Asenna puhelimeen</h2><p><b>iPhone:</b> Safari → jakonappi → ”Lisää Koti-valikkoon”.<br><b>Android:</b> Chrome → ⋮ → ”Asenna sovellus” tai ”Lisää aloitusnäyttöön”.</p></div>`;
+  }
+}
+function renderDetail(){
+  const e=document.getElementById('det'),d=all().find(x=>x.id===sel);
+  if(!d){e.classList.remove('on');e.innerHTML='';document.body.classList.remove('sheet');return}
+  e.classList.add('on');document.body.classList.add('sheet');
+  e.innerHTML=`<div class="grab"></div><h2>${esc(d.os)}</h2><div style="color:var(--mute)">${esc(d.kunta)}${d.alue?' · '+esc(d.alue):''}</div>
+  <dl><dt>Toimenpide</dt><dd>${esc(d.kuv)}</dd><dt>Tila</dt><dd>${esc(d.tila||'–')}</dd><dt>Päivämäärä</dt><dd>${fmt(d.pvm)} (${Math.round(age(d))} pv sitten)</dd>${d.lp?`<dt>Lupatunnus</dt><dd>${esc(d.lp)}</dd>`:''}<dt>Sijainti</dt><dd>${d.lat==null?'Ei vielä kartalla – katunäkymä aukeaa, kun sijoitat kohteen':d.placed?'Itse sijoitettu':'Osoitteen mukaan'}</dd></dl>
+  <div class="acts">${d.lat!=null?`<a class="btn pri" href="${esc(sv(d))}" target="_blank" rel="noopener">Katunäkymä</a><button class="btn" id="satin">Satelliitti</button>`:''}<a class="btn${d.lat==null?' pri':''}" href="${esc(gmap(d))}" target="_blank" rel="noopener">Hae osoite</a>${d.src?`<a class="btn" href="${esc(d.src)}" target="_blank" rel="noopener">Lähde</a>`:''}<button class="btn" id="place">${d.lat==null?'Sijoita kartalle':'Siirrä merkkiä'}</button><button class="btn" id="seen">${store.seen[d.id]?'Poista käyty':'Merkitse käydyksi'}</button>${d.own?'<button class="btn" id="del">Poista</button>':''}<button class="btn" id="cls" aria-label="Sulje">Sulje</button></div>
+  <textarea id="nt" placeholder="Muistiinpanot: pinnat, kulku, aikataulu…">${esc(store.notes[d.id]||'')}</textarea>`;
+}
+function render(){stats();draw();renderPane();renderDetail()}
+function select(id,center){sel=id;const d=all().find(x=>x.id===id);
+  if(center&&d&&d.lat!=null)map.setView([d.lat,d.lon],Math.max(map.getZoom(),14));
+  render();if(window.innerWidth<=700){if(center)document.getElementById('mw').scrollIntoView({behavior:'smooth',block:'start'});document.getElementById('det').scrollTop=0}else if(window.innerWidth<900)document.getElementById('det').scrollIntoView({behavior:'smooth',block:'start'})}
+// ---- tapahtumat ----
+document.getElementById('bar').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
+  if(b.id==='fresh'){flt.fresh=!flt.fresh;b.setAttribute('aria-pressed',flt.fresh)}
+  else{const s=flt[b.dataset.k],v=b.dataset.v;s.has(v)?s.delete(v):s.add(v);b.setAttribute('aria-pressed',s.has(v))}
+  render()});
+document.getElementById('eq').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;flt.kunta.has(k)?flt.kunta.delete(k):flt.kunta.add(k);document.querySelectorAll(`.chip[data-v="${k}"]`).forEach(c=>c.setAttribute('aria-pressed',flt.kunta.has(k)));render()});
+document.getElementById('q').addEventListener('input',e=>{flt.q=e.target.value.trim().toLowerCase();render()});
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));renderPane()});
+document.getElementById('pane').addEventListener('click',e=>{
+  const it=e.target.closest('.item');if(it){select(it.dataset.id,true);return}
+  if(e.target.id==='copy'){const t=visible().map(d=>`${d.os}, ${d.kunta} – ${d.kuv} (${fmt(d.pvm)})${d.lp?' '+d.lp:''}`).join('\n');
+    navigator.clipboard.writeText(t).then(()=>toast('Lista kopioitu')).catch(()=>toast('Kopiointi estetty'))}});
+document.getElementById('pane').addEventListener('submit',e=>{if(e.target.id!=='addf')return;e.preventDefault();
+  const g=i=>document.getElementById(i).value.trim();
+  const d={id:'o'+Date.now(),own:true,kunta:g('fk'),os:g('fo'),alue:'',kuv:g('fd')||'Purkukohde',koko:g('fs'),lp:g('fl'),pvm:new Date().toISOString().slice(0,10),tila:'Oma havainto',lat:null,lon:null,src:''};
+  store.own.push(d);save();sel=d.id;placing=d.id;document.getElementById('mw').classList.add('placing');render()});
+document.getElementById('det').addEventListener('click',e=>{const id=e.target.id;
+  if(id==='cls'){sel=null;render()}
+  if(id==='satin'){const d=all().find(x=>x.id===sel);setLayer('sat');map.setView([d.lat,d.lon],18);if(mob())document.getElementById('mw').scrollIntoView({behavior:'smooth'})}
+  if(id==='seen'){store.seen[sel]?delete store.seen[sel]:store.seen[sel]=1;save();render()}
+  if(id==='place'){placing=sel;document.getElementById('mw').classList.add('placing');if(window.innerWidth<=700)document.getElementById('det').classList.remove('on');if(window.innerWidth<900)document.getElementById('mw').scrollIntoView({behavior:'smooth'})}
+  if(id==='del'){store.own=store.own.filter(x=>x.id!==sel);delete store.pos[sel];save();sel=null;render()}});
+document.getElementById('det').addEventListener('input',e=>{if(e.target.id==='nt'){store.notes[sel]=e.target.value;save()}});
+document.getElementById('zin').onclick=()=>map.zoomIn();
+document.getElementById('zout').onclick=()=>map.zoomOut();
+document.getElementById('zre').onclick=()=>map.setView(...HOMEV());
+document.getElementById('lay').onclick=()=>setLayer(layer==='sat'?'kartta':'sat');
+document.getElementById('loc').onclick=()=>{if(!navigator.geolocation){toast('Sijainti ei käytettävissä');return}
+  navigator.geolocation.getCurrentPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude];map.setView(ll,15);
+    if(window._me)window._me.setLatLng(ll);else window._me=L.circleMarker(ll,{radius:6,color:'#000',weight:3,fillColor:'#00ff41',fillOpacity:1}).addTo(map)},
+  ()=>toast('Sijaintia ei saatu'),{enableHighAccuracy:true,timeout:10000})};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&placing){placing=null;document.getElementById('mw').classList.remove('placing')}});
+const fi=s=>s?fmt(s):'–';
+fetch('data.json?t='+Date.now()).then(r=>r.json()).then(j=>{META=j;DATA=j.kohteet||[];TODAY=new Date(j.paivitetty||Date.now());
+  const nw=DATA.filter(isNew).length;
+  document.getElementById('upd').innerHTML=`Päivitetty <b>${fi(j.paivitetty)}</b> · seuraava ma ${fi(j.seuraava)}${nw?` · <b>${nw} uutta</b>`:''}`;render()})
+ .catch(()=>{document.getElementById('upd').textContent='Datan lataus epäonnistui. Kokeile ”Lataa uusin”.';render()});
+document.getElementById('reload').onclick=()=>location.reload();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+window.addEventListener('offline',()=>toast('Ei verkkoa – näytetään tallennettu lista'));
+document.getElementById('legbtn').onclick=e=>{const l=document.getElementById('legend'),on=l.classList.toggle('on');e.currentTarget.setAttribute('aria-expanded',on)};
+render();
+}
+</script>
+</body>
+</html>
