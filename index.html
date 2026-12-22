@@ -204,6 +204,10 @@ h1 .o{color:transparent;-webkit-text-stroke:1px var(--ink)}
  .item b{font-size:17px}
 }
 @media(prefers-reduced-motion:reduce){.mq span{animation:none;padding-left:0}}
+.tag.go{color:#000;background:var(--acc2,#00ff41);border-color:var(--acc2,#00ff41)}
+.tag.chg{color:var(--acc2,#00ff41);border-color:var(--acc2,#00ff41)}
+.lv.voimassa,.lv.alkanut{color:var(--acc2,#00ff41)}
+.lv small{color:var(--mute);font-size:10px}
 </style>
 
 </head>
@@ -237,6 +241,7 @@ h1 .o{color:transparent;-webkit-text-stroke:1px var(--ink)}
   <button class="chip" data-k="koko" data-v="pieni" aria-pressed="true">Pientalot</button>
   <span class="sep"></span>
   <button class="chip" id="fresh" aria-pressed="false">Vain alle 3 kk</button>
+<button class="chip" id="pian" aria-pressed="false">Purku pian</button>
   </div>
 </div>
 <main>
@@ -275,15 +280,27 @@ let store={seen:{},notes:{},pos:{},own:[]};
 try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s)store=Object.assign(store,s)}catch(e){}
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){}};
 const KUNNAT=['Helsinki','Espoo','Vantaa','Kauniainen','Kirkkonummi','Kerava','Tuusula','Sipoo'];
-const flt={kunta:new Set(KUNNAT),koko:new Set(['iso','keski','pieni']),fresh:false,q:''};
+const flt={kunta:new Set(KUNNAT),koko:new Set(['iso','keski','pieni']),fresh:false,pian:false,q:''};
 let sel=null,tab='list',placing=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const all=()=>DATA.concat(store.own).map(d=>{const p=store.pos[d.id];return p?Object.assign({},d,{lat:p[0],lon:p[1],placed:true}):d});
 const isNew=d=>META.edellinen&&d.lisatty&&d.lisatty>META.edellinen;
+const DAY=864e5;
+const lvInfo=d=>{const t=d.tila||'';
+  if(/evätty|evättiin/i.test(t))return{s:'evatty',lbl:'Lupa evätty'};
+  if(/purettu/i.test(t)&&!/purettu osittain/i.test(t))return{s:'purettu',lbl:'Purettu'};
+  if(/purku alkanut|purkutyöt alkaneet|purku käynnissä/i.test(t))return{s:'alkanut',lbl:'Purku käynnissä'};
+  if(/haettu/i.test(t)&&!/myönnetty/i.test(t))return{s:'haettu',lbl:'Lupaa haettu'};
+  if(!d.lp&&!d.kuulutus_paattyy)return null;
+  const est=!d.kuulutus_paattyy,dt=new Date(d.kuulutus_paattyy||(+new Date(d.pvm)+37*DAY)),n=Math.ceil((dt-new Date())/DAY);
+  return n>0?{s:'odottaa',n,dt,est,lbl:`Lainvoimainen ${est?'~':''}${fmt(dt)} · ${n} pv`}:{s:'voimassa',n,dt,est,lbl:'Lainvoimainen – purku voi alkaa'}};
+const soon=d=>{const i=lvInfo(d);return i&&(i.s==='alkanut'||i.s==='voimassa'||(i.s==='odottaa'&&i.n<=30))};
+const changed=d=>META.edellinen&&d.muutettu&&d.muutettu>META.edellinen;
+const lpUrl=d=>d.lupapiste||'https://julkipano.lupapiste.fi/app/fi/bulletins';
 const age=d=>(TODAY-new Date(d.pvm))/864e5;
 const fmt=s=>{const d=new Date(s);return d.getDate()+'.'+(d.getMonth()+1)+'.'+d.getFullYear()};
 const col=k=>k==='iso'?'#00ff41':k==='keski'?'#00802a':'transparent';
-const visible=()=>all().filter(d=>flt.kunta.has(d.kunta)&&flt.koko.has(d.koko)&&(!flt.fresh||age(d)<=92)&&(!flt.q||(d.os+' '+d.kuv+' '+d.alue).toLowerCase().includes(flt.q))).sort((a,b)=>b.pvm.localeCompare(a.pvm));
+const visible=()=>all().filter(d=>flt.kunta.has(d.kunta)&&flt.koko.has(d.koko)&&(!flt.fresh||age(d)<=92)&&(!flt.pian||soon(d))&&(!flt.q||(d.os+' '+d.kuv+' '+d.alue).toLowerCase().includes(flt.q))).sort((a,b)=>b.pvm.localeCompare(a.pvm));
 const sv=d=>`https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${(+d.lat).toFixed(5)},${(+d.lon).toFixed(5)}`;
 const sat=d=>`https://www.google.com/maps/@?api=1&map_action=map&center=${(+d.lat).toFixed(5)},${(+d.lon).toFixed(5)}&zoom=19&basemap=satellite`;
 const gmap=d=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(d.os+', '+d.kunta);
@@ -325,7 +342,7 @@ function stats(){
 }
 function itemHTML(d){
   const old=age(d)>150;
-  return`<button class="item${sel===d.id?' sel':''}${store.seen[d.id]?' seen':''}" data-id="${esc(d.id)}"><span class="dot" style="background:${col(d.koko)}"></span><span><b>${esc(d.os)}${d.alue?', '+esc(d.alue):''}</b><small>${esc(d.kuv)}</small>${d.lat==null?'<span class="tag warn">ei paikannettu</span>':''}${old?'<span class="tag warn">voi olla jo purettu</span>':''}${d.own?'<span class="tag">oma</span>':''}${isNew(d)?'<span class="tag new">UUSI</span>':''}</span><span class="when">${esc(d.kunta)}<br>${fmt(d.pvm)}</span></button>`;
+  return`<button class="item${sel===d.id?' sel':''}${store.seen[d.id]?' seen':''}" data-id="${esc(d.id)}"><span class="dot" style="background:${col(d.koko)}"></span><span><b>${esc(d.os)}${d.alue?', '+esc(d.alue):''}</b><small>${esc(d.kuv)}</small>${d.lat==null?'<span class="tag warn">ei paikannettu</span>':''}${old?'<span class="tag warn">voi olla jo purettu</span>':''}${d.own?'<span class="tag">oma</span>':''}${isNew(d)?'<span class="tag new">UUSI</span>':''}${changed(d)?'<span class="tag chg">MUUTOS</span>':''}${(()=>{const i=lvInfo(d);if(!i)return'';const c=i.s==='voimassa'||i.s==='alkanut'?'tag go':i.s==='evatty'||i.s==='purettu'?'tag warn':'tag';const t=i.s==='odottaa'?`${i.est?'~':''}${i.n} pv`:i.s==='voimassa'?'lainvoimainen':i.lbl.toLowerCase();return`<span class="${c}">${esc(t)}</span>`})()}</span><span class="when">${esc(d.kunta)}<br>${fmt(d.pvm)}</span></button>`;
 }
 function renderPane(){
   const p=document.getElementById('pane');
@@ -361,8 +378,8 @@ function renderDetail(){
   if(!d){e.classList.remove('on');e.innerHTML='';document.body.classList.remove('sheet');return}
   e.classList.add('on');document.body.classList.add('sheet');
   e.innerHTML=`<div class="grab"></div><h2>${esc(d.os)}</h2><div style="color:var(--mute)">${esc(d.kunta)}${d.alue?' · '+esc(d.alue):''}</div>
-  <dl><dt>Toimenpide</dt><dd>${esc(d.kuv)}</dd><dt>Tila</dt><dd>${esc(d.tila||'–')}</dd><dt>Päivämäärä</dt><dd>${fmt(d.pvm)} (${Math.round(age(d))} pv sitten)</dd>${d.lp?`<dt>Lupatunnus</dt><dd>${esc(d.lp)}</dd>`:''}<dt>Sijainti</dt><dd>${d.lat==null?'Ei vielä kartalla – katunäkymä aukeaa, kun sijoitat kohteen':d.placed?'Itse sijoitettu':'Osoitteen mukaan'}</dd></dl>
-  <div class="acts">${d.lat!=null?`<a class="btn pri" href="${esc(sv(d))}" target="_blank" rel="noopener">Katunäkymä</a><button class="btn" id="satin">Satelliitti</button>`:''}<a class="btn${d.lat==null?' pri':''}" href="${esc(gmap(d))}" target="_blank" rel="noopener">Hae osoite</a>${d.src?`<a class="btn" href="${esc(d.src)}" target="_blank" rel="noopener">Lähde</a>`:''}<button class="btn" id="place">${d.lat==null?'Sijoita kartalle':'Siirrä merkkiä'}</button><button class="btn" id="seen">${store.seen[d.id]?'Poista käyty':'Merkitse käydyksi'}</button>${d.own?'<button class="btn" id="del">Poista</button>':''}<button class="btn" id="cls" aria-label="Sulje">Sulje</button></div>
+  <dl><dt>Toimenpide</dt><dd>${esc(d.kuv)}</dd><dt>Tila</dt><dd>${esc(d.tila||'–')}</dd>${(()=>{const i=lvInfo(d);return i?`<dt>Lainvoima</dt><dd class="lv ${i.s}">${esc(i.lbl)}${i.est?' <small>(arvio: päätös + 37 pv)</small>':''}</dd>`:''})()}${d.muutettu?`<dt>Muuttunut</dt><dd>${fmt(d.muutettu)}${d.muutos?' – '+esc(d.muutos):''}</dd>`:''}<dt>Päivämäärä</dt><dd>${fmt(d.pvm)} (${Math.round(age(d))} pv sitten)</dd>${d.lp?`<dt>Lupatunnus</dt><dd>${esc(d.lp)}</dd>`:''}<dt>Sijainti</dt><dd>${d.lat==null?'Ei vielä kartalla – katunäkymä aukeaa, kun sijoitat kohteen':d.placed?'Itse sijoitettu':'Osoitteen mukaan'}</dd></dl>
+  <div class="acts">${d.lat!=null?`<a class="btn pri" href="${esc(sv(d))}" target="_blank" rel="noopener">Katunäkymä</a><button class="btn" id="satin">Satelliitti</button>`:''}<a class="btn${d.lat==null?' pri':''}" href="${esc(gmap(d))}" target="_blank" rel="noopener">Hae osoite</a>${d.src?`<a class="btn" href="${esc(d.src)}" target="_blank" rel="noopener">Lähde</a>`:''}${d.lupapiste||/^LP-/.test(d.lp||'')?`<a class="btn" id="lpb" href="${esc(lpUrl(d))}" target="_blank" rel="noopener">Lupapiste</a>`:''}<button class="btn" id="place">${d.lat==null?'Sijoita kartalle':'Siirrä merkkiä'}</button><button class="btn" id="seen">${store.seen[d.id]?'Poista käyty':'Merkitse käydyksi'}</button>${d.own?'<button class="btn" id="del">Poista</button>':''}<button class="btn" id="cls" aria-label="Sulje">Sulje</button></div>
   <textarea id="nt" placeholder="Muistiinpanot: pinnat, kulku, aikataulu…">${esc(store.notes[d.id]||'')}</textarea>`;
 }
 function render(){stats();draw();renderPane();renderDetail()}
@@ -372,6 +389,7 @@ function select(id,center){sel=id;const d=all().find(x=>x.id===id);
 // ---- tapahtumat ----
 document.getElementById('bar').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
   if(b.id==='fresh'){flt.fresh=!flt.fresh;b.setAttribute('aria-pressed',flt.fresh)}
+else if(b.id==='pian'){flt.pian=!flt.pian;b.setAttribute('aria-pressed',flt.pian)}
   else{const s=flt[b.dataset.k],v=b.dataset.v;s.has(v)?s.delete(v):s.add(v);b.setAttribute('aria-pressed',s.has(v))}
   render()});
 document.getElementById('eq').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;flt.kunta.has(k)?flt.kunta.delete(k):flt.kunta.add(k);document.querySelectorAll(`.chip[data-v="${k}"]`).forEach(c=>c.setAttribute('aria-pressed',flt.kunta.has(k)));render()});
@@ -387,6 +405,7 @@ document.getElementById('pane').addEventListener('submit',e=>{if(e.target.id!=='
   store.own.push(d);save();sel=d.id;placing=d.id;document.getElementById('mw').classList.add('placing');render()});
 document.getElementById('det').addEventListener('click',e=>{const id=e.target.id;
   if(id==='cls'){sel=null;render()}
+  if(id==='lpb'){const d=all().find(x=>x.id===sel);if(d&&!d.lupapiste&&d.lp){try{navigator.clipboard.writeText(d.lp).then(()=>toast('Lupatunnus kopioitu – liitä Lupapisteen hakuun'))}catch(_){}}}
   if(id==='satin'){const d=all().find(x=>x.id===sel);setLayer('sat');map.setView([d.lat,d.lon],18);if(mob())document.getElementById('mw').scrollIntoView({behavior:'smooth'})}
   if(id==='seen'){store.seen[sel]?delete store.seen[sel]:store.seen[sel]=1;save();render()}
   if(id==='place'){placing=sel;document.getElementById('mw').classList.add('placing');if(window.innerWidth<=700)document.getElementById('det').classList.remove('on');if(window.innerWidth<900)document.getElementById('mw').scrollIntoView({behavior:'smooth'})}

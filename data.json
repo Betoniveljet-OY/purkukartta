@@ -92,7 +92,8 @@
    "tila": "Päätös annettu, valitusaika päättyi 6.8.2026",
    "lat": 60.19924,
    "lon": 25.03182,
-   "src": "https://paatokset.hel.fi/fi/kuulutukset-ja-ilmoitukset/kaupunkiymparistolautakunnan-ymparisto-ja-lupajaoston-paatos-purkamislupahakemuksesta-hiihtomaentie"
+   "src": "https://paatokset.hel.fi/fi/kuulutukset-ja-ilmoitukset/kaupunkiymparistolautakunnan-ymparisto-ja-lupajaoston-paatos-purkamislupahakemuksesta-hiihtomaentie",
+   "kuulutus_paattyy": "2026-08-06"
   },
   {
    "id": "h7",
@@ -272,7 +273,9 @@
    "tila": "Kuulutettavana 31.12.2026 asti",
    "lat": 60.32644,
    "lon": 24.85515,
-   "src": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-03461_6aeae11a8a4a72328982af86"
+   "src": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-03461_6aeae11a8a4a72328982af86",
+   "kuulutus_paattyy": "2026-12-31",
+   "lupapiste": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-03461_6aeae11a8a4a72328982af86"
   },
   {
    "id": "v4",
@@ -287,7 +290,9 @@
    "tila": "Kuulutettavana 28.12.2026 asti",
    "lat": 60.35541,
    "lon": 25.05343,
-   "src": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-04835_6ad89e3869ea1850fd13b0e6"
+   "src": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-04835_6ad89e3869ea1850fd13b0e6",
+   "kuulutus_paattyy": "2026-12-28",
+   "lupapiste": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-04835_6ad89e3869ea1850fd13b0e6"
   },
   {
    "id": "e2",
@@ -407,7 +412,8 @@
    "tila": "Kuulutus päättyi 2.11.2026",
    "lat": 60.42744,
    "lon": 25.14025,
-   "src": "https://www.kerava.fi/asuminen-ja-rakentaminen/rakennusvalvonta/rakennusvalvonnan-ja-kaavoituksen-kuulutukset/"
+   "src": "https://www.kerava.fi/asuminen-ja-rakentaminen/rakennusvalvonta/rakennusvalvonnan-ja-kaavoituksen-kuulutukset/",
+   "kuulutus_paattyy": "2026-11-02"
   },
   {
    "id": "t1",
@@ -422,7 +428,9 @@
    "tila": "Myönnetty 23.11.2026, valitusaika 31.12.2026 asti",
    "lat": 60.4099,
    "lon": 25.00598,
-   "src": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=858-R#!/r-bulletin/LP-858-2026-00293_6afd9fb3efaca52c66e84f1a"
+   "src": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=858-R#!/r-bulletin/LP-858-2026-00293_6afd9fb3efaca52c66e84f1a",
+   "kuulutus_paattyy": "2026-12-31",
+   "lupapiste": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=858-R#!/r-bulletin/LP-858-2026-00293_6afd9fb3efaca52c66e84f1a"
   },
   {
    "id": "s1",
@@ -752,7 +760,9 @@
    "tila": "Kuulutettavana 13.1.2027 asti",
    "lat": 60.28572,
    "lon": 24.91294,
-   "src": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-05612_6b0692c1acf0513db27790b7"
+   "src": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-05612_6b0692c1acf0513db27790b7",
+   "kuulutus_paattyy": "2027-01-13",
+   "lupapiste": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-05612_6b0692c1acf0513db27790b7"
   },
   {
    "id": "v6",
@@ -767,7 +777,9 @@
    "tila": "Kuulutettavana 11.1.2027 asti",
    "lat": 60.31415,
    "lon": 25.0099,
-   "src": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-04073_6afd8417be6e6b29c66d5e48"
+   "src": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-04073_6afd8417be6e6b29c66d5e48",
+   "kuulutus_paattyy": "2027-01-11",
+   "lupapiste": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-04073_6afd8417be6e6b29c66d5e48"
   },
   {
    "id": "v7",
@@ -782,7 +794,9 @@
    "tila": "Kuulutus päättyi 25.11.2026",
    "lat": 60.29894,
    "lon": 24.94731,
-   "src": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-01542_6acc942d3b0ac03c7523bd42"
+   "src": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-01542_6acc942d3b0ac03c7523bd42",
+   "lupapiste": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-01542_6acc942d3b0ac03c7523bd42",
+   "kuulutus_paattyy": "2026-11-25"
   },
   {
    "id": "v8",
@@ -797,7 +811,9 @@
    "tila": "Kuulutus päättyi 23.11.2026",
    "lat": 60.32863,
    "lon": 25.02307,
-   "src": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-04347_6ace36eb2e33815645525efa"
+   "src": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-04347_6ace36eb2e33815645525efa",
+   "lupapiste": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-04347_6ace36eb2e33815645525efa",
+   "kuulutus_paattyy": "2026-11-23"
   },
   {
    "id": "v9",
@@ -812,7 +828,9 @@
    "tila": "Kuulutus päättyi 26.11.2026",
    "lat": 60.24876,
    "lon": 25.10819,
-   "src": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-01900_6a795ec4bda2a077df88d992"
+   "src": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-01900_6a795ec4bda2a077df88d992",
+   "lupapiste": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-01900_6a795ec4bda2a077df88d992",
+   "kuulutus_paattyy": "2026-11-26"
   },
   {
    "id": "v10",
@@ -827,7 +845,9 @@
    "tila": "Kuulutus päättyi 26.11.2026",
    "lat": 60.35148,
    "lon": 25.08488,
-   "src": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-00277_6ac5e26ac21ef07ad8054d5e"
+   "src": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-00277_6ac5e26ac21ef07ad8054d5e",
+   "lupapiste": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-00277_6ac5e26ac21ef07ad8054d5e",
+   "kuulutus_paattyy": "2026-11-26"
   },
   {
    "id": "v11",
@@ -842,7 +862,9 @@
    "tila": "Kuulutus päättyi 19.11.2026",
    "lat": 60.29505,
    "lon": 25.10355,
-   "src": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-03760_6ac36670dc47306e79945ae3"
+   "src": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-03760_6ac36670dc47306e79945ae3",
+   "lupapiste": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-03760_6ac36670dc47306e79945ae3",
+   "kuulutus_paattyy": "2026-11-19"
   },
   {
    "id": "v12",
@@ -857,7 +879,9 @@
    "tila": "Kuulutus päättyi 19.11.2026",
    "lat": 60.29812,
    "lon": 24.99733,
-   "src": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-03691_6acc7503b0f97057d2b7f64a"
+   "src": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-03691_6acc7503b0f97057d2b7f64a",
+   "lupapiste": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-03691_6acc7503b0f97057d2b7f64a",
+   "kuulutus_paattyy": "2026-11-19"
   },
   {
    "id": "v13",
@@ -872,7 +896,9 @@
    "tila": "Kuulutus päättyi 26.11.2026",
    "lat": 60.2733,
    "lon": 25.14265,
-   "src": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-02874_6abb4b716ce8f45cde77ca40"
+   "src": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-02874_6abb4b716ce8f45cde77ca40",
+   "lupapiste": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-02874_6abb4b716ce8f45cde77ca40",
+   "kuulutus_paattyy": "2026-11-26"
   },
   {
    "id": "h20",
@@ -887,7 +913,9 @@
    "tila": "Päätös annettu, kuulutettavana 18.1.2027 asti",
    "lat": 60.2464,
    "lon": 24.86062,
-   "src": "https://www.lupapiste.fi/api/raw/download-bulletin-doc?bulletinId=LP-091-2026-05278_6b167d8e290a397c20e57f6b"
+   "src": "https://www.lupapiste.fi/api/raw/download-bulletin-doc?bulletinId=LP-091-2026-05278_6b167d8e290a397c20e57f6b",
+   "kuulutus_paattyy": "2027-01-18",
+   "lupapiste": "https://www.lupapiste.fi/api/raw/download-bulletin-doc?bulletinId=LP-091-2026-05278_6b167d8e290a397c20e57f6b"
   },
   {
    "id": "v14",
@@ -902,7 +930,8 @@
    "tila": "Purkamislupa myönnetty, kuulutettu 14.12.2026",
    "lat": 60.29849,
    "lon": 25.02063,
-   "src": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-05607_6b069a2dacf0513db277aca4"
+   "src": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-05607_6b069a2dacf0513db277aca4",
+   "lupapiste": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-05607_6b069a2dacf0513db277aca4"
   },
   {
    "id": "v15",
@@ -917,7 +946,8 @@
    "tila": "Purkamislupa myönnetty, kuulutettu 9.12.2026",
    "lat": 60.29622,
    "lon": 25.11059,
-   "src": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-04285_6b06a0b39c97374c8a60f767"
+   "src": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-04285_6b06a0b39c97374c8a60f767",
+   "lupapiste": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-04285_6b06a0b39c97374c8a60f767"
   },
   {
    "id": "v16",
@@ -932,7 +962,8 @@
    "tila": "Rakentamislupa myönnetty (sis. purkamisen), kuulutettu 10.12.2026",
    "lat": 60.30373,
    "lon": 24.99568,
-   "src": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-01165_6ac392a7a4ec3317830884a2"
+   "src": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-01165_6ac392a7a4ec3317830884a2",
+   "lupapiste": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-01165_6ac392a7a4ec3317830884a2"
   },
   {
    "id": "h21",
@@ -947,7 +978,9 @@
    "tila": "Päätös annettu, kuulutettavana 21.1.2027 asti",
    "lat": 60.19533,
    "lon": 25.04585,
-   "src": "https://www.lupapiste.fi/api/raw/download-bulletin-doc?bulletinId=LP-091-2026-03413_6afc419c948d02074ff3afcc"
+   "src": "https://www.lupapiste.fi/api/raw/download-bulletin-doc?bulletinId=LP-091-2026-03413_6afc419c948d02074ff3afcc",
+   "kuulutus_paattyy": "2027-01-21",
+   "lupapiste": "https://www.lupapiste.fi/api/raw/download-bulletin-doc?bulletinId=LP-091-2026-03413_6afc419c948d02074ff3afcc"
   },
   {
    "id": "h22",
@@ -962,7 +995,9 @@
    "tila": "Päätös annettu, kuulutus päättyi 27.11.2026",
    "lat": 60.25751,
    "lon": 24.94789,
-   "src": "https://www.lupapiste.fi/api/raw/download-bulletin-doc?bulletinId=LP-091-2026-04528_6acdf4e92e33815645518bc4"
+   "src": "https://www.lupapiste.fi/api/raw/download-bulletin-doc?bulletinId=LP-091-2026-04528_6acdf4e92e33815645518bc4",
+   "lupapiste": "https://www.lupapiste.fi/api/raw/download-bulletin-doc?bulletinId=LP-091-2026-04528_6acdf4e92e33815645518bc4",
+   "kuulutus_paattyy": "2026-11-27"
   },
   {
    "id": "v17",
@@ -977,7 +1012,9 @@
    "tila": "Purkamislupa myönnetty, kuulutettavana 22.1.2027 asti",
    "lat": 60.29728,
    "lon": 24.88595,
-   "src": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-00770_6ac63c13c21ef07ad8066caa"
+   "src": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-00770_6ac63c13c21ef07ad8066caa",
+   "kuulutus_paattyy": "2027-01-22",
+   "lupapiste": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-00770_6ac63c13c21ef07ad8066caa"
   },
   {
    "id": "v18",
@@ -992,7 +1029,9 @@
    "tila": "Purkamislupa myönnetty, kuulutettavana 25.1.2027 asti",
    "lat": 60.30581,
    "lon": 25.04323,
-   "src": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-05489_6b190c4ad5184e00fa1b9eaf"
+   "src": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-05489_6b190c4ad5184e00fa1b9eaf",
+   "kuulutus_paattyy": "2027-01-25",
+   "lupapiste": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-05489_6b190c4ad5184e00fa1b9eaf"
   },
   {
    "id": "v19",
@@ -1007,7 +1046,9 @@
    "tila": "Purkamislupa myönnetty, kuulutettavana 22.1.2027 asti",
    "lat": 60.30282,
    "lon": 25.0245,
-   "src": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-05687_6b190491d5184e00fa1b7c01"
+   "src": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-05687_6b190491d5184e00fa1b7c01",
+   "kuulutus_paattyy": "2027-01-22",
+   "lupapiste": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-05687_6b190491d5184e00fa1b7c01"
   },
   {
    "id": "v20",
@@ -1022,7 +1063,9 @@
    "tila": "Purkamislupa myönnetty, kuulutettavana 22.1.2027 asti",
    "lat": 60.26375,
    "lon": 24.82745,
-   "src": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-05312_6b18fec4d5184e00fa1b7475"
+   "src": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-05312_6b18fec4d5184e00fa1b7475",
+   "kuulutus_paattyy": "2027-01-22",
+   "lupapiste": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-05312_6b18fec4d5184e00fa1b7475"
   },
   {
    "id": "v21",
@@ -1037,7 +1080,8 @@
    "tila": "Rakentamislupa (sis. purkamisen), kuulutettu 18.12.2026",
    "lat": 60.35484,
    "lon": 25.13212,
-   "src": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-04235_6b2500a61569e6312b3201bb"
+   "src": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-04235_6b2500a61569e6312b3201bb",
+   "lupapiste": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-04235_6b2500a61569e6312b3201bb"
   },
   {
    "id": "v22",
@@ -1052,7 +1096,9 @@
    "tila": "Rakentamislupa (sis. purkamisen), kuulutettavana 27.1.2027 asti",
    "lat": 60.36006,
    "lon": 25.06273,
-   "src": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-02216_6b23b0302e05083a4fffec2a"
+   "src": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-02216_6b23b0302e05083a4fffec2a",
+   "kuulutus_paattyy": "2027-01-27",
+   "lupapiste": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-02216_6b23b0302e05083a4fffec2a"
   },
   {
    "id": "v23",
@@ -1067,7 +1113,9 @@
    "tila": "Rakentamislupa (sis. purkamisen), kuulutettavana 18.1.2027 asti",
    "lat": 60.25743,
    "lon": 24.7802,
-   "src": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-04323_6b0fca6e03a39c3e6fc12b37"
+   "src": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-04323_6b0fca6e03a39c3e6fc12b37",
+   "kuulutus_paattyy": "2027-01-18",
+   "lupapiste": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=092-R#!/r-bulletin/LP-092-2026-04323_6b0fca6e03a39c3e6fc12b37"
   },
   {
    "id": "k6",
@@ -1082,7 +1130,9 @@
    "tila": "Päätös annettu, kuulutettavana 14.1.2027 asti",
    "lat": 60.11634,
    "lon": 24.47767,
-   "src": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=257-R#!/r-bulletin/LP-257-2026-01735_6afdb091efaca52c66e88427"
+   "src": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=257-R#!/r-bulletin/LP-257-2026-01735_6afdb091efaca52c66e88427",
+   "kuulutus_paattyy": "2027-01-14",
+   "lupapiste": "https://www.lupapiste.fi/app/fi/local-bulletins?organization=257-R#!/r-bulletin/LP-257-2026-01735_6afdb091efaca52c66e88427"
   }
  ]
 }
