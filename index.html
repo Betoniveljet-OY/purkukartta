@@ -239,6 +239,8 @@ html,body{overflow-x:hidden;max-width:100%}
 h1{max-width:100%}
 .detail{width:100vw;box-sizing:border-box}
 @media(min-width:701px){.detail{width:auto}}
+.ph.hid{display:none}
+.btn.on{border-color:var(--acc,#00ff41);color:var(--acc,#00ff41)}
 </style>
 
 </head>
@@ -409,11 +411,11 @@ function renderDetail(){
   if(!d){e.classList.remove('on');e.innerHTML='';document.body.classList.remove('sheet');return}
   e.classList.add('on');document.body.classList.add('sheet');
   e.innerHTML=`<div class="shd"><div class="grab"></div><button class="xcl" id="xcl" aria-label="Sulje kohde">×</button></div><h2>${esc(d.os)}</h2><div style="color:var(--mute)">${esc(d.kunta)}${d.alue?' · '+esc(d.alue):''}</div>
-  <div class="ph" id="ph" aria-label="Kuvat kohteesta"></div>
+  <div class="ph${phOpen===d.id?'':' hid'}" id="ph" aria-label="Kuvat kohteesta"></div>
 <dl><dt>Toimenpide</dt><dd>${esc(d.kuv)}</dd><dt>Tila</dt><dd>${esc(d.tila||'–')}</dd>${(()=>{const i=lvInfo(d);return i?`<dt>Lainvoima</dt><dd class="lv ${i.s}">${esc(i.lbl)}${i.est?' <small>(arvio: päätös + 37 pv)</small>':''}</dd>`:''})()}${d.muutettu?`<dt>Muuttunut</dt><dd>${fmt(d.muutettu)}${d.muutos?' – '+esc(d.muutos):''}</dd>`:''}<dt>Päivämäärä</dt><dd>${fmt(d.pvm)} (${Math.round(age(d))} pv sitten)</dd>${d.lp?`<dt>Lupatunnus</dt><dd>${esc(d.lp)}</dd>`:''}<dt>Sijainti</dt><dd>${d.lat==null?'Ei vielä kartalla – katunäkymä aukeaa, kun sijoitat kohteen':d.placed?'Itse sijoitettu':'Osoitteen mukaan'}</dd></dl>
-  <div class="acts">${d.lat!=null?`<a class="btn pri" href="${esc(sv(d))}" target="_blank" rel="noopener">Katunäkymä</a><button class="btn" id="satin">Satelliitti</button>`:''}<a class="btn${d.lat==null?' pri':''}" href="${esc(gmap(d))}" target="_blank" rel="noopener">Hae osoite</a>${d.src?`<a class="btn" href="${esc(d.src)}" target="_blank" rel="noopener">Lähde</a>`:''}${d.lupapiste||/^LP-/.test(d.lp||'')?`<a class="btn" id="lpb" href="${esc(lpUrl(d))}" target="_blank" rel="noopener">Lupapiste</a>`:''}<button class="btn" id="place">${d.lat==null?'Sijoita kartalle':'Siirrä merkkiä'}</button><button class="btn" id="seen">${store.seen[d.id]?'Poista käyty':'Merkitse käydyksi'}</button>${d.own?'<button class="btn" id="del">Poista</button>':''}<button class="btn" id="cls" aria-label="Sulje">Sulje</button></div>
+  <div class="acts"><button class="btn${phOpen===d.id?' on':''}" id="phb" aria-expanded="${phOpen===d.id}">${phOpen===d.id?'Piilota kuvat':'Kuvat'}</button>${d.lat!=null?`<a class="btn pri" href="${esc(sv(d))}" target="_blank" rel="noopener">Katunäkymä</a><button class="btn" id="satin">Satelliitti</button>`:''}<a class="btn${d.lat==null?' pri':''}" href="${esc(gmap(d))}" target="_blank" rel="noopener">Hae osoite</a>${d.src?`<a class="btn" href="${esc(d.src)}" target="_blank" rel="noopener">Lähde</a>`:''}${d.lupapiste||/^LP-/.test(d.lp||'')?`<a class="btn" id="lpb" href="${esc(lpUrl(d))}" target="_blank" rel="noopener">Lupapiste</a>`:''}<button class="btn" id="place">${d.lat==null?'Sijoita kartalle':'Siirrä merkkiä'}</button><button class="btn" id="seen">${store.seen[d.id]?'Poista käyty':'Merkitse käydyksi'}</button>${d.own?'<button class="btn" id="del">Poista</button>':''}<button class="btn" id="cls" aria-label="Sulje">Sulje</button></div>
   <textarea id="nt" placeholder="Muistiinpanot: pinnat, kulku, aikataulu…">${esc(store.notes[d.id]||'')}</textarea>`;
-photos(d);
+if(phOpen===d.id)photos(d);
 }
 // ---- kuvat ----
 const IDB=(()=>{let p;return()=>p||(p=new Promise((ok,no)=>{try{const r=indexedDB.open('purku-kuvat',1);r.onupgradeneeded=()=>r.result.createObjectStore('k',{keyPath:'key'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}}))})();
@@ -425,7 +427,7 @@ const strip=s=>String(s||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();
 function aerial(d){const z=18,n=2**z,fx=(d.lon+180)/360*n,la=d.lat*Math.PI/180,fy=(1-Math.log(Math.tan(la)+1/Math.cos(la))/Math.PI)/2*n,tx=Math.floor(fx),ty=Math.floor(fy),ox=(fx-tx)*256,oy=(fy-ty)*256;
   let h='';for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)h+=`<img alt="" loading="lazy" src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${ty+j}/${tx+i}" style="left:calc(50% + ${i*256-ox}px);top:calc(50% + ${j*256-oy}px)">`;
   return`<a class="pc aer" href="${esc(sat(d))}" target="_blank" rel="noopener" title="Avaa satelliittikuva">${h}<i class="pin"></i><span>Ilmakuva · Esri</span></a>`}
-const CMC={};
+const CMC={};let phOpen=null;
 async function photos(d){const el=document.getElementById('ph');if(!el)return;const id=d.id;
   const own=await idbAll(id);if(sel!==id)return;
   const urls=[];const ownH=own.map(o=>{const u=URL.createObjectURL(o.blob);urls.push(u);return`<figure class="pc own"><a href="${u}" target="_blank" rel="noopener"><img alt="Oma kuva" src="${u}"></a><button class="pdel" data-key="${esc(o.key)}" aria-label="Poista kuva">×</button><span>Oma · ${fmt(o.t)}</span></figure>`}).join('');
@@ -477,6 +479,7 @@ document.getElementById('pane').addEventListener('submit',e=>{if(e.target.id!=='
   store.own.push(d);save();sel=d.id;placing=d.id;document.getElementById('mw').classList.add('placing');render()});
 document.getElementById('det').addEventListener('click',e=>{const id=e.target.id;
   if(id==='cls'||id==='xcl'){closeSheet();return}
+  if(id==='phb'){phOpen=phOpen===sel?null:sel;renderDetail();if(phOpen)document.getElementById('ph')?.scrollIntoView({behavior:'smooth',block:'nearest'});return}
   if(id==='lpb'){const d=all().find(x=>x.id===sel);if(d&&!d.lupapiste&&d.lp){try{navigator.clipboard.writeText(d.lp).then(()=>toast('Lupatunnus kopioitu – liitä Lupapisteen hakuun'))}catch(_){}}}
   if(id==='satin'){const d=all().find(x=>x.id===sel);setLayer('sat');map.setView([d.lat,d.lon],18);if(mob())document.getElementById('mw').scrollIntoView({behavior:'smooth'})}
   if(id==='seen'){store.seen[sel]?delete store.seen[sel]:store.seen[sel]=1;save();render()}
