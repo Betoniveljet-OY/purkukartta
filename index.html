@@ -208,6 +208,21 @@ h1 .o{color:transparent;-webkit-text-stroke:1px var(--ink)}
 .tag.chg{color:var(--acc2,#00ff41);border-color:var(--acc2,#00ff41)}
 .lv.voimassa,.lv.alkanut{color:var(--acc2,#00ff41)}
 .lv small{color:var(--mute);font-size:10px}
+.ph{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;margin:14px -18px 0;padding:0 18px 4px;scrollbar-width:none}
+.ph::-webkit-scrollbar{display:none}
+.pc{flex:none;position:relative;width:150px;height:112px;margin:0;scroll-snap-align:start;overflow:hidden;border:1px solid var(--bev1,#2b2b2b);background:#050505;display:block;text-decoration:none;color:var(--ink)}
+.pc img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.85)}
+.pc span{position:absolute;left:0;right:0;bottom:0;padding:3px 6px;font:9px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.05em;background:linear-gradient(transparent,rgba(0,0,0,.85));color:#cfcfcf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc.aer{width:190px}
+.pc.aer img{position:absolute;width:256px;height:256px;max-width:none;object-fit:none;filter:none}
+.pin{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid var(--acc,#00ff41);border-radius:50%;box-shadow:0 0 0 2px #000,0 0 10px var(--acc,#00ff41)}
+.pc.add{display:grid;place-items:center;cursor:pointer;border-style:dashed;color:var(--mute)}
+.pc.add b{font:300 34px/1 var(--mono);color:var(--acc,#00ff41)}
+.pc.add input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.pc.load,.pc.none{display:grid;place-items:center}
+.pc.load span,.pc.none span{position:static;background:none;white-space:normal;text-align:center;color:var(--mute)}
+.pdel{position:absolute;top:4px;right:4px;width:26px;height:26px;border:1px solid var(--dim,#3a3a3a);background:rgba(0,0,0,.8);color:var(--ink);font:14px/1 var(--mono);padding:0}
+@media(max-width:700px){.ph{margin:12px -16px 0;padding:0 16px 4px}.pc{width:132px;height:100px}.pc.aer{width:170px}}
 </style>
 
 </head>
@@ -378,10 +393,42 @@ function renderDetail(){
   if(!d){e.classList.remove('on');e.innerHTML='';document.body.classList.remove('sheet');return}
   e.classList.add('on');document.body.classList.add('sheet');
   e.innerHTML=`<div class="grab"></div><h2>${esc(d.os)}</h2><div style="color:var(--mute)">${esc(d.kunta)}${d.alue?' · '+esc(d.alue):''}</div>
-  <dl><dt>Toimenpide</dt><dd>${esc(d.kuv)}</dd><dt>Tila</dt><dd>${esc(d.tila||'–')}</dd>${(()=>{const i=lvInfo(d);return i?`<dt>Lainvoima</dt><dd class="lv ${i.s}">${esc(i.lbl)}${i.est?' <small>(arvio: päätös + 37 pv)</small>':''}</dd>`:''})()}${d.muutettu?`<dt>Muuttunut</dt><dd>${fmt(d.muutettu)}${d.muutos?' – '+esc(d.muutos):''}</dd>`:''}<dt>Päivämäärä</dt><dd>${fmt(d.pvm)} (${Math.round(age(d))} pv sitten)</dd>${d.lp?`<dt>Lupatunnus</dt><dd>${esc(d.lp)}</dd>`:''}<dt>Sijainti</dt><dd>${d.lat==null?'Ei vielä kartalla – katunäkymä aukeaa, kun sijoitat kohteen':d.placed?'Itse sijoitettu':'Osoitteen mukaan'}</dd></dl>
+  <div class="ph" id="ph" aria-label="Kuvat kohteesta"></div>
+<dl><dt>Toimenpide</dt><dd>${esc(d.kuv)}</dd><dt>Tila</dt><dd>${esc(d.tila||'–')}</dd>${(()=>{const i=lvInfo(d);return i?`<dt>Lainvoima</dt><dd class="lv ${i.s}">${esc(i.lbl)}${i.est?' <small>(arvio: päätös + 37 pv)</small>':''}</dd>`:''})()}${d.muutettu?`<dt>Muuttunut</dt><dd>${fmt(d.muutettu)}${d.muutos?' – '+esc(d.muutos):''}</dd>`:''}<dt>Päivämäärä</dt><dd>${fmt(d.pvm)} (${Math.round(age(d))} pv sitten)</dd>${d.lp?`<dt>Lupatunnus</dt><dd>${esc(d.lp)}</dd>`:''}<dt>Sijainti</dt><dd>${d.lat==null?'Ei vielä kartalla – katunäkymä aukeaa, kun sijoitat kohteen':d.placed?'Itse sijoitettu':'Osoitteen mukaan'}</dd></dl>
   <div class="acts">${d.lat!=null?`<a class="btn pri" href="${esc(sv(d))}" target="_blank" rel="noopener">Katunäkymä</a><button class="btn" id="satin">Satelliitti</button>`:''}<a class="btn${d.lat==null?' pri':''}" href="${esc(gmap(d))}" target="_blank" rel="noopener">Hae osoite</a>${d.src?`<a class="btn" href="${esc(d.src)}" target="_blank" rel="noopener">Lähde</a>`:''}${d.lupapiste||/^LP-/.test(d.lp||'')?`<a class="btn" id="lpb" href="${esc(lpUrl(d))}" target="_blank" rel="noopener">Lupapiste</a>`:''}<button class="btn" id="place">${d.lat==null?'Sijoita kartalle':'Siirrä merkkiä'}</button><button class="btn" id="seen">${store.seen[d.id]?'Poista käyty':'Merkitse käydyksi'}</button>${d.own?'<button class="btn" id="del">Poista</button>':''}<button class="btn" id="cls" aria-label="Sulje">Sulje</button></div>
   <textarea id="nt" placeholder="Muistiinpanot: pinnat, kulku, aikataulu…">${esc(store.notes[d.id]||'')}</textarea>`;
+photos(d);
 }
+// ---- kuvat ----
+const IDB=(()=>{let p;return()=>p||(p=new Promise((ok,no)=>{try{const r=indexedDB.open('purku-kuvat',1);r.onupgradeneeded=()=>r.result.createObjectStore('k',{keyPath:'key'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}}))})();
+const idbAll=async id=>{try{const db=await IDB();return await new Promise(ok=>{const out=[];const c=db.transaction('k').objectStore('k').openCursor();c.onsuccess=()=>{const x=c.result;if(!x){ok(out);return}if(x.value.id===id)out.push(x.value);x.continue()};c.onerror=()=>ok(out)})}catch(e){return[]}};
+const idbPut=async v=>{const db=await IDB();return new Promise(ok=>{const t=db.transaction('k','readwrite');t.objectStore('k').put(v);t.oncomplete=ok;t.onerror=ok})};
+const idbDel=async key=>{const db=await IDB();return new Promise(ok=>{const t=db.transaction('k','readwrite');t.objectStore('k').delete(key);t.oncomplete=ok;t.onerror=ok})};
+const shrink=f=>new Promise(ok=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const m=1400,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>ok(b||f),'image/jpeg',.82)};im.onerror=()=>ok(f);im.src=u});
+const strip=s=>String(s||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();
+function aerial(d){const z=18,n=2**z,fx=(d.lon+180)/360*n,la=d.lat*Math.PI/180,fy=(1-Math.log(Math.tan(la)+1/Math.cos(la))/Math.PI)/2*n,tx=Math.floor(fx),ty=Math.floor(fy),ox=(fx-tx)*256,oy=(fy-ty)*256;
+  let h='';for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)h+=`<img alt="" loading="lazy" src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${ty+j}/${tx+i}" style="left:calc(50% + ${i*256-ox}px);top:calc(50% + ${j*256-oy}px)">`;
+  return`<a class="pc aer" href="${esc(sat(d))}" target="_blank" rel="noopener" title="Avaa satelliittikuva">${h}<i class="pin"></i><span>Ilmakuva · Esri</span></a>`}
+const CMC={};
+async function photos(d){const el=document.getElementById('ph');if(!el)return;const id=d.id;
+  const own=await idbAll(id);if(sel!==id)return;
+  const urls=[];const ownH=own.map(o=>{const u=URL.createObjectURL(o.blob);urls.push(u);return`<figure class="pc own"><a href="${u}" target="_blank" rel="noopener"><img alt="Oma kuva" src="${u}"></a><button class="pdel" data-key="${esc(o.key)}" aria-label="Poista kuva">×</button><span>Oma · ${fmt(o.t)}</span></figure>`}).join('');
+  el.innerHTML=(d.lat!=null?aerial(d):'')+ownH+`<label class="pc add"><input type="file" accept="image/*" capture="environment" multiple id="pin"><b>+</b><span>Lisää oma kuva</span></label><div class="pc load" id="cm"><span>Haetaan kuvia…</span></div>`;
+  el._urls&&el._urls.forEach(u=>URL.revokeObjectURL(u));el._urls=urls;
+  if(d.lat==null){document.getElementById('cm')?.remove();return}
+  try{const q=`https://commons.wikimedia.org/w/api.php?action=query&generator=geosearch&ggscoord=${d.lat}|${d.lon}&ggsradius=120&ggslimit=8&ggsnamespace=6&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=480&format=json&origin=*`;
+    const j=CMC[id]||(CMC[id]=await (await fetch(q)).json());if(sel!==id)return;
+    const ps=Object.values(j.query?.pages||{}).filter(p=>p.imageinfo&&/\.(jpe?g|png|webp)$/i.test(p.title));
+    const cm=document.getElementById('cm');if(!cm)return;
+    if(!ps.length){cm.outerHTML='<div class="pc none"><span>Ei vapaita kuvia 120 m säteellä</span></div>';return}
+    cm.outerHTML=ps.map(p=>{const ii=p.imageinfo[0],m=ii.extmetadata||{},a=strip(m.Artist?.value).slice(0,40),l=strip(m.LicenseShortName?.value);
+      return`<a class="pc cmn" href="${esc(ii.descriptionurl)}" target="_blank" rel="noopener"><img alt="${esc(strip(m.ImageDescription?.value).slice(0,80)||p.title)}" loading="lazy" src="${esc(ii.thumburl)}"><span>${esc(a||'Wikimedia')} · ${esc(l||'Commons')}</span></a>`}).join('')}
+  catch(e){const cm=document.getElementById('cm');if(cm)cm.outerHTML='<div class="pc none"><span>Kuvahaku ei onnistunut</span></div>'}
+}
+document.getElementById('det').addEventListener('change',async e=>{if(e.target.id!=='pin')return;const id=sel,fs=[...e.target.files];if(!fs.length)return;
+  toast('Tallennetaan kuvia…');for(const f of fs){const b=await shrink(f);await idbPut({key:id+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),id,t:new Date().toISOString(),blob:b})}
+  const d=all().find(x=>x.id===id);if(d&&sel===id)photos(d);toast('Kuva tallennettu')});
+document.getElementById('det').addEventListener('click',async e=>{const b=e.target.closest('.pdel');if(!b)return;e.preventDefault();await idbDel(b.dataset.key);const d=all().find(x=>x.id===sel);if(d)photos(d)});
 function render(){stats();draw();renderPane();renderDetail()}
 function select(id,center){sel=id;const d=all().find(x=>x.id===id);
   if(center&&d&&d.lat!=null)map.setView([d.lat,d.lon],Math.max(map.getZoom(),14));
