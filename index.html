@@ -223,6 +223,22 @@ h1 .o{color:transparent;-webkit-text-stroke:1px var(--ink)}
 .pc.load span,.pc.none span{position:static;background:none;white-space:normal;text-align:center;color:var(--mute)}
 .pdel{position:absolute;top:4px;right:4px;width:26px;height:26px;border:1px solid var(--dim,#3a3a3a);background:rgba(0,0,0,.8);color:var(--ink);font:14px/1 var(--mono);padding:0}
 @media(max-width:700px){.ph{margin:12px -16px 0;padding:0 16px 4px}.pc{width:132px;height:100px}.pc.aer{width:170px}}
+.shd{display:none}
+.xcl{display:none}
+@media(max-width:700px){
+.detail{padding-top:0}
+.shd{display:block;position:sticky;top:0;z-index:3;background:#000;margin:0 -16px 6px;padding:8px 16px 4px;height:40px}
+.shd .grab{margin:4px auto 0;width:44px;height:4px;background:var(--mute,#7c7c7c);border-radius:2px}
+.xcl{display:block;position:absolute;right:8px;top:2px;width:40px;height:40px;border:1px solid var(--dim,#3a3a3a);background:#000;color:var(--ink);font:300 24px/1 var(--mono)}
+.detail>.grab{display:none}
+.detail{will-change:transform;max-height:62vh;max-height:62svh}
+body.sheet{padding-bottom:62vh}
+}
+html,body{overflow-x:hidden;max-width:100%}
+.top>div{min-width:0;overflow:hidden}
+h1{max-width:100%}
+.detail{width:100vw;box-sizing:border-box}
+@media(min-width:701px){.detail{width:auto}}
 </style>
 
 </head>
@@ -341,7 +357,7 @@ function draw(){
 }
 const placeAt=ll=>{store.pos[placing]=[ll.lat,ll.lng];save();sel=placing;placing=null;mw.classList.remove('placing');toast('Sijainti tallennettu');render()};
 map.on('zoomend',draw);
-map.on('click',e=>{if(placing)placeAt(e.latlng)});
+map.on('click',e=>{if(placing){placeAt(e.latlng);return}if(sel&&mob())closeSheet()});
 // ---- paneeli ----
 function stats(){
   const a=all(),v=visible();
@@ -392,7 +408,7 @@ function renderDetail(){
   const e=document.getElementById('det'),d=all().find(x=>x.id===sel);
   if(!d){e.classList.remove('on');e.innerHTML='';document.body.classList.remove('sheet');return}
   e.classList.add('on');document.body.classList.add('sheet');
-  e.innerHTML=`<div class="grab"></div><h2>${esc(d.os)}</h2><div style="color:var(--mute)">${esc(d.kunta)}${d.alue?' · '+esc(d.alue):''}</div>
+  e.innerHTML=`<div class="shd"><div class="grab"></div><button class="xcl" id="xcl" aria-label="Sulje kohde">×</button></div><h2>${esc(d.os)}</h2><div style="color:var(--mute)">${esc(d.kunta)}${d.alue?' · '+esc(d.alue):''}</div>
   <div class="ph" id="ph" aria-label="Kuvat kohteesta"></div>
 <dl><dt>Toimenpide</dt><dd>${esc(d.kuv)}</dd><dt>Tila</dt><dd>${esc(d.tila||'–')}</dd>${(()=>{const i=lvInfo(d);return i?`<dt>Lainvoima</dt><dd class="lv ${i.s}">${esc(i.lbl)}${i.est?' <small>(arvio: päätös + 37 pv)</small>':''}</dd>`:''})()}${d.muutettu?`<dt>Muuttunut</dt><dd>${fmt(d.muutettu)}${d.muutos?' – '+esc(d.muutos):''}</dd>`:''}<dt>Päivämäärä</dt><dd>${fmt(d.pvm)} (${Math.round(age(d))} pv sitten)</dd>${d.lp?`<dt>Lupatunnus</dt><dd>${esc(d.lp)}</dd>`:''}<dt>Sijainti</dt><dd>${d.lat==null?'Ei vielä kartalla – katunäkymä aukeaa, kun sijoitat kohteen':d.placed?'Itse sijoitettu':'Osoitteen mukaan'}</dd></dl>
   <div class="acts">${d.lat!=null?`<a class="btn pri" href="${esc(sv(d))}" target="_blank" rel="noopener">Katunäkymä</a><button class="btn" id="satin">Satelliitti</button>`:''}<a class="btn${d.lat==null?' pri':''}" href="${esc(gmap(d))}" target="_blank" rel="noopener">Hae osoite</a>${d.src?`<a class="btn" href="${esc(d.src)}" target="_blank" rel="noopener">Lähde</a>`:''}${d.lupapiste||/^LP-/.test(d.lp||'')?`<a class="btn" id="lpb" href="${esc(lpUrl(d))}" target="_blank" rel="noopener">Lupapiste</a>`:''}<button class="btn" id="place">${d.lat==null?'Sijoita kartalle':'Siirrä merkkiä'}</button><button class="btn" id="seen">${store.seen[d.id]?'Poista käyty':'Merkitse käydyksi'}</button>${d.own?'<button class="btn" id="del">Poista</button>':''}<button class="btn" id="cls" aria-label="Sulje">Sulje</button></div>
@@ -429,8 +445,17 @@ document.getElementById('det').addEventListener('change',async e=>{if(e.target.i
   toast('Tallennetaan kuvia…');for(const f of fs){const b=await shrink(f);await idbPut({key:id+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),id,t:new Date().toISOString(),blob:b})}
   const d=all().find(x=>x.id===id);if(d&&sel===id)photos(d);toast('Kuva tallennettu')});
 document.getElementById('det').addEventListener('click',async e=>{const b=e.target.closest('.pdel');if(!b)return;e.preventDefault();await idbDel(b.dataset.key);const d=all().find(x=>x.id===sel);if(d)photos(d)});
+// ---- kortin sulkeminen ----
+let sheetHist=false;
+const closeSheet=(fromPop)=>{if(!sel)return;sel=null;render();if(sheetHist&&!fromPop){sheetHist=false;try{history.back()}catch(_){}}else sheetHist=false};
+window.addEventListener('popstate',()=>{if(sel&&sheetHist){sheetHist=false;closeSheet(true)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sel&&!placing)closeSheet()});
+{const det=document.getElementById('det');let y0=null,dy=0,drag=false;
+ det.addEventListener('touchstart',e=>{if(!mob()||!det.classList.contains('on'))return;const top=det.scrollTop<=0||e.target.closest('.shd');if(!top||e.target.closest('.ph,textarea,input'))return;y0=e.touches[0].clientY;dy=0;drag=false},{passive:true});
+ det.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy>8){drag=true;det.style.transition='none';det.style.transform=`translateY(${dy}px)`}},{passive:true});
+ det.addEventListener('touchend',()=>{if(y0==null)return;det.style.transition='transform .2s ease';if(drag&&dy>90){det.style.transform='translateY(100%)';setTimeout(()=>{det.style.transform='';det.style.transition='';closeSheet()},180)}else{det.style.transform=''}y0=null;drag=false});}
 function render(){stats();draw();renderPane();renderDetail()}
-function select(id,center){sel=id;const d=all().find(x=>x.id===id);
+function select(id,center){if(mob()&&!sheetHist){try{history.pushState({sheet:1},'');sheetHist=true}catch(_){}}sel=id;const d=all().find(x=>x.id===id);
   if(center&&d&&d.lat!=null)map.setView([d.lat,d.lon],Math.max(map.getZoom(),14));
   render();if(window.innerWidth<=700){if(center)document.getElementById('mw').scrollIntoView({behavior:'smooth',block:'start'});document.getElementById('det').scrollTop=0}else if(window.innerWidth<900)document.getElementById('det').scrollIntoView({behavior:'smooth',block:'start'})}
 // ---- tapahtumat ----
@@ -451,7 +476,7 @@ document.getElementById('pane').addEventListener('submit',e=>{if(e.target.id!=='
   const d={id:'o'+Date.now(),own:true,kunta:g('fk'),os:g('fo'),alue:'',kuv:g('fd')||'Purkukohde',koko:g('fs'),lp:g('fl'),pvm:new Date().toISOString().slice(0,10),tila:'Oma havainto',lat:null,lon:null,src:''};
   store.own.push(d);save();sel=d.id;placing=d.id;document.getElementById('mw').classList.add('placing');render()});
 document.getElementById('det').addEventListener('click',e=>{const id=e.target.id;
-  if(id==='cls'){sel=null;render()}
+  if(id==='cls'||id==='xcl'){closeSheet();return}
   if(id==='lpb'){const d=all().find(x=>x.id===sel);if(d&&!d.lupapiste&&d.lp){try{navigator.clipboard.writeText(d.lp).then(()=>toast('Lupatunnus kopioitu – liitä Lupapisteen hakuun'))}catch(_){}}}
   if(id==='satin'){const d=all().find(x=>x.id===sel);setLayer('sat');map.setView([d.lat,d.lon],18);if(mob())document.getElementById('mw').scrollIntoView({behavior:'smooth'})}
   if(id==='seen'){store.seen[sel]?delete store.seen[sel]:store.seen[sel]=1;save();render()}
